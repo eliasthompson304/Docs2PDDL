@@ -1,0 +1,165 @@
+Arithmetic and Concatenation: Planning over a Finite Set of Values
+Source document for gen_qwen_gpt_planner.py
+
+Scope
+
+This domain defines Add, Subtract, Multiply, Divide, and Concatenate. Each
+operation replaces one current value with a result. A task supplies a finite
+set of existing values, its initial current value, reusable right-hand operands,
+result relationships, and a desired current value. Operations do not create
+values or extend the supplied set.
+
+The goal describes a final value. It does not require using every available
+operand, performing a particular operation, or following a particular order.
+If the initial current value already satisfies the goal, no operation is needed.
+
+Types
+
+There are exactly four entity types: Value, Number, Integer, and String.
+Value has no parent. Number and String each have Value as their only direct
+parent. Integer has Number as its only direct parent. Every Integer is a Number, but
+a Number need not be an Integer. Number includes exact rational values such
+as one half; Integer includes zero, positive whole numbers, and negative whole
+numbers. The four arithmetic operations accept Number arguments, including Integer values.
+An integer divided by another integer may have a noninteger Number as its result.
+Current status, operand availability, and arithmetic relationships are properties,
+not additional entity types. A String is an exact sequence of characters.
+Number and String have no shared members; neither is a subtype of the other.
+There is no implicit conversion between numbers and strings.
+
+State and standing relationships
+
+There are exactly seven predicates, named current, available, sum_result,
+difference_result, product_result, quotient_result, and concat_result.
+
+current takes one Value argument. current(x) means x is the current value.
+This predicate is mutable. A valid initial state contains exactly one current
+fact. Each operation preserves that rule. The planner tracks one accumulator,
+not multiple intermediate registers or an expression tree.
+
+available takes one Value argument. available(y) means y may be used as the
+right-hand operand. This predicate is static. Available operands are reusable;
+no operation consumes them. A current value need not be available. A result
+becoming current does not make it available as a right-hand operand.
+
+The four arithmetic result predicates are static relationships. Each takes
+three Number arguments, ordered as left input x, right input y, and result z:
+
+sum_result(x, y, z) states that z equals x plus y.
+difference_result(x, y, z) states that z equals x minus y.
+product_result(x, y, z) states that z equals x multiplied by y.
+quotient_result(x, y, z) states that y is nonzero and z equals x divided by y.
+
+concat_result is also static. It takes three String arguments, ordered as
+left input x, right input y, and result z. concat_result(x, y, z) states that
+z is exactly the characters of x followed by the characters of y. Concatenation
+preserves whitespace, punctuation, capitalization, and Unicode characters.
+Either input may be the empty string. Argument order matters.
+
+Each supplied result fact must be mathematically correct. Division is exact,
+with no rounding or integer truncation. There is no quotient_result fact with
+a zero divisor. Zero is allowed as an input to addition, subtraction, or
+multiplication and as the left input of division by a nonzero number. Negative
+inputs and results are allowed whenever the corresponding result fact exists.
+
+In the finite-object runtime, the task supplies result facts explicitly; that
+runtime does not calculate missing results from identifiers or predicate names.
+A missing result fact makes that transition unavailable in the supplied task;
+it does not establish that the mathematical calculation is impossible.
+Commutativity and inverse relationships do not automatically add facts. For
+example, sum_result(x, y, z) does not supply sum_result(y, x, z).
+No operation adds, deletes, or otherwise changes any static fact.
+
+Alternatively, test_an_ontology.py accepts --agents onto_gen/agents.py to use
+implemented Python actions. In that mode a task supplies start, goal, and
+operands as typed literal values. The bounded arithmetic compiler computes
+the result facts with those implementations before planning, then executes
+the selected actions and checks their results. Numeric intermediates belong
+to a bounded rational pool; string intermediates include prefixes of the
+goal string. A result outside that pool is unavailable in that task. This
+mode still uses the action preconditions and effects defined below.
+
+Add
+
+Add has exactly three parameters: x is an input Number, y is an input Number,
+and z is a result Number. Its complete preconditions are current(x),
+available(y), and sum_result(x, y, z). On success, current(z) becomes true and
+current(x) is removed. These are its only effects. The result must be selected
+by the sum_result relationship; its Number type alone does not determine it.
+
+Subtract
+
+Subtract has exactly three parameters: x is an input Number, y is an input
+Number, and z is a result Number. Its complete preconditions are current(x),
+available(y), and difference_result(x, y, z). On success, current(z) becomes
+true and current(x) is removed. These are its only effects. Argument order
+matters: the operation subtracts y from x, not x from y.
+
+Multiply
+
+Multiply has exactly three parameters: x is an input Number, y is an input
+Number, and z is a result Number. Its complete preconditions are current(x),
+available(y), and product_result(x, y, z). On success, current(z) becomes true
+and current(x) is removed. These are its only effects.
+
+Divide
+
+Divide has exactly three parameters: x is an input Number, y is an input
+Number, and z is a result Number. Its complete preconditions are current(x),
+available(y), and quotient_result(x, y, z). On success, current(z) becomes true
+and current(x) is removed. These are its only effects. The nonzero-divisor
+restriction is already encoded in quotient_result; no additional predicate
+or negative precondition is required. The operation divides x by y.
+
+Concatenate
+
+Concatenate has exactly three parameters: x is an input String, y is an input
+String, and z is a result String. Its complete preconditions are current(x),
+available(y), and concat_result(x, y, z). On success, current(z) becomes true
+and current(x) is removed. These are its only effects. The output is x followed
+by y, with no inserted separator or other formatting. Numeric inputs are not
+allowed, even if their printed form looks like text. A String containing "2"
+may be concatenated; the Number 2 may not.
+
+Shared behavior and limits
+
+All five operations leave operand availability and all result relationships
+unchanged. They do not record action completion, consume the left input as an
+object, or create output objects. The result z may be the same object as x or y.
+When z equals x, the delete-then-add transition leaves current(x) true.
+Such an identity operation does not advance a final-value goal.
+
+Illustrative task
+
+The following object identifiers and literal values are example task data,
+not additional types or actions. Let n2, n3, n4, n5, and n20 be Integer objects
+representing 2, 3, 4, 5, and 20. Supply exactly these initial facts:
+
+current(n2)
+available(n3)
+available(n4)
+sum_result(n2, n3, n5)
+product_result(n5, n4, n20)
+quotient_result(n20, n4, n5)
+
+With the goal current(n20), the shortest plan is Add(n2, n3, n5), followed by
+Multiply(n5, n4, n20). The final mutable state contains current(n20), and neither
+current(n2) nor current(n5). Both available facts and all result facts persist.
+
+If available(n4) is omitted from this example, current(n20) is unreachable.
+If product_result(n5, n4, n20) is omitted, it is also unreachable. The planner
+must not invent either missing fact. With the original initial facts and the
+goal current(n2), the correct plan has zero steps.
+
+For a fractional example, use Integer objects n1 and n2 for 1 and 2 and a Number
+object half for one half. Initial facts current(n1), available(n2), and
+quotient_result(n1, n2, half) permit Divide(n1, n2, half) to reach current(half).
+No facts involving a zero divisor may be supplied to manufacture a division
+by zero operation.
+
+For a string example, let hello, suffix, and greeting be String objects for
+"Hello", ", world!", and "Hello, world!". Initial facts current(hello),
+available(suffix), and concat_result(hello, suffix, greeting) permit
+Concatenate(hello, suffix, greeting) to reach current(greeting). Without the
+concat_result fact, this transition is unavailable in finite-object mode;
+agent mode computes the relationship from the actual String values.

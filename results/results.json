@@ -1,0 +1,111 @@
+{
+  "presentation": "outputs/AI_Planning_for_Agentic_AI.pptx",
+  "slide": 10,
+  "scope": "Selected historical Gemma runs",
+  "results": [
+    {
+      "document": "Arithmetic and concatenation",
+      "domain": "arithmetic_planner",
+      "model": "gemma4:12b",
+      "pipeline": "B",
+      "architecture": "source_first",
+      "admitted": 5,
+      "extracted": 5,
+      "compilation": "with task",
+      "source_rule_matches": 5,
+      "source_rule_audit": "5/5 match the source",
+      "evidence": "outputs/Pipeline_A_and_B_Original_Benchmark_Rescore_20261208.json"
+    },
+    {
+      "document": "Arithmetic and concatenation",
+      "domain": "arithmetic_planner",
+      "model": "gemma4:e4b",
+      "pipeline": "A",
+      "architecture": "staged",
+      "admitted": 5,
+      "extracted": 5,
+      "compilation": "with task",
+      "source_rule_matches": 4,
+      "source_rule_audit": "4/5 match. Result type too broad.",
+      "evidence": "outputs/Pipeline_A_and_B_Original_Benchmark_Rescore_20261208.json"
+    },
+    {
+      "document": "Meeting rooms",
+      "domain": "02_meeting_rooms",
+      "model": "gemma4:12b",
+      "pipeline": "A",
+      "architecture": "staged",
+      "admitted": 4,
+      "extracted": 4,
+      "compilation": "together",
+      "source_rule_matches": 3,
+      "source_rule_audit": "3/4 match. Finished state missing.",
+      "evidence": "outputs/Slide_11_Staged_12B_Meeting_Rooms_Rescore.json"
+    },
+    {
+      "document": "Meeting rooms",
+      "domain": "02_meeting_rooms",
+      "model": "gemma4:12b",
+      "pipeline": "B",
+      "architecture": "source_first",
+      "admitted": 4,
+      "extracted": 4,
+      "compilation": "together",
+      "source_rule_matches": 4,
+      "source_rule_audit": "4/4 match the source",
+      "evidence": "outputs/Pipeline_A_and_B_Original_Benchmark_Rescore_20261208.json"
+    },
+    {
+      "document": "Employee access",
+      "domain": "04_employee_access",
+      "model": "gemma4:12b",
+      "pipeline": "B",
+      "architecture": "source_first",
+      "admitted": 3,
+      "extracted": 3,
+      "compilation": "together",
+      "source_rule_matches": 3,
+      "source_rule_audit": "3/3 match the source",
+      "evidence": "outputs/Pipeline_A_and_B_Original_Benchmark_Rescore_20261208.json"
+    },
+    {
+      "document": "Employee access",
+      "domain": "04_employee_access",
+      "model": "gemma4:e4b",
+      "pipeline": "B",
+      "architecture": "source_first",
+      "admitted": 3,
+      "extracted": 3,
+      "compilation": "with task",
+      "source_rule_matches": 0,
+      "source_rule_audit": "0/3 match all source rules",
+      "evidence": "outputs/Pipeline_A_and_B_Original_Benchmark_Rescore_20261208.json"
+    },
+    {
+      "document": "SAP Concur recall",
+      "domain": "concur_recall",
+      "model": "gemma4:12b",
+      "pipeline": "A",
+      "architecture": "staged",
+      "admitted": 6,
+      "extracted": 8,
+      "compilation": "individually",
+      "source_rule_matches": null,
+      "source_rule_audit": "Recall captured. Restart rule missing.",
+      "evidence": "evaluations/architecture_comparison/matched_long_sources_20261208/comparison_rows.csv"
+    },
+    {
+      "document": "Niryo pick-and-place",
+      "domain": "niryo_pick_place",
+      "model": "gemma4:12b",
+      "pipeline": "B",
+      "architecture": "source_first",
+      "admitted": 5,
+      "extracted": 6,
+      "compilation": "individually",
+      "source_rule_matches": null,
+      "source_rule_audit": "Stop captured. Movement rule rejected.",
+      "evidence": "evaluations/architecture_comparison/matched_long_sources_20261208/comparison_rows.csv"
+    }
+  ]
+}

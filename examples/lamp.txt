@@ -1,0 +1,1 @@
+A Lamp is an object that can be lit or unlit. The only action is SwitchOn. SwitchOn takes one Lamp. It requires the lamp to be unlit. After SwitchOn, the lamp is lit and is no longer unlit.

@@ -1,0 +1,5 @@
+Hanging work in a gallery
+
+An artwork can be hung on a gallery panel. Approval applies to a particular artwork and panel together. Panels can be vacant or in use.
+
+Hang an artwork on a panel only if that artwork is approved for that panel and the panel is vacant. Afterwards the artwork hangs on that panel, and the panel is no longer vacant. The approval is unchanged.

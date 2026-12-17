@@ -1,0 +1,5 @@
+Ceramics studio instructions
+
+The objects handled by this procedure are tiles. Every tile has its own clean or dirty status and its own glazed or unglazed status.
+
+To glaze a tile, the tile must already be clean and must still be unglazed. Glazing makes that tile glazed. The tile stays clean and other tiles are unaffected.
